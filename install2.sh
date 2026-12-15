@@ -10,7 +10,7 @@ FF_PACKAGE="com.dts.freefireth"
 FF_DATA_ROOT="/storage/emulated/0/Android/data/${FF_PACKAGE}"
 FF_ASSETS_DIR="${FF_DATA_ROOT}/files/contentcache/Optional/android"
 
-REMOTE_ZIP="https://raw.githubusercontent.com/Pkdev730/Holograma2/main/HOLOGRAMA%20VIP.zip"
+REMOTE_ZIP="https://raw.githubusercontent.com/Pkdev730/Holograma/main/HOLOGRAMA%20VIP.zip"
 TMP_DIR="/data/data/com.termux/files/usr/tmp/ghost_cloud"
 
 DATA_FALSA="202611211357.00"
@@ -223,139 +223,61 @@ while true; do
             elif [ "$COR_OPT" == "3" ]; then NOME_COR="VERDE"
             else echo -e "${RED}[!] Opção inválida.${NC}"; sleep 2; continue; fi
 
-            echo -e "\n${YELLOW}[*] Encerrando Free Fire...${NC}"
-            adb shell "pid=\$(pidof $FF_PACKAGE 2>/dev/null); \
-            [ -n \"\$pid\" ] && kill -9 \$pid 2>/dev/null; true"
-            sleep 1
-
-            echo -e "${YELLOW}[*] Baixando mod...${NC}"
-            rm -rf "$TMP_DIR"
-            mkdir -p "$TMP_DIR/download"
-            curl -sL "$REMOTE_ZIP" -o "${TMP_DIR}/master.zip"
-
-            if [ ! -s "${TMP_DIR}/master.zip" ]; then
-                echo -e "${RED}[!] Falha ao baixar.${NC}"; sleep 3; continue
-            fi
-
-            unzip -q -o "${TMP_DIR}/master.zip" -d "${TMP_DIR}/content"
-
-            SRC_MOD=$(find "${TMP_DIR}/content" -type d \
-                -name "com.dts.freefireth" \
-                -path "*HOLOGRAMA ${NOME_COR}*" | head -n 1)
-
-            if [ -z "$SRC_MOD" ]; then
-                echo -e "${RED}[!] Pasta do MOD não encontrada.${NC}"; sleep 3; continue
-            fi
-
-            echo -e "${CYAN}  [+] Removendo shaders antigos...${NC}"
-            adb shell "rm -f '${FF_ASSETS_DIR}/gameassetbundles/shaders.*'"
-
-            echo -e "${CYAN}  [+] Injetando...${NC}"
-            adb push "$SRC_MOD/." "${FF_DATA_ROOT}/" > /dev/null
-
-            echo -e "${CYAN}  [+] Forjando timestamps...${NC}"
-            adb shell "find '${FF_ASSETS_DIR}/gameassetbundles' \
-                -exec touch -t ${DATA_FALSA} {} \; 2>/dev/null"
-            adb shell "touch -t ${DATA_FALSA} \
-                '${FF_ASSETS_DIR}/fileinfo' 2>/dev/null"
-
+            echo -e "\n${CYAN}[*] Injetando Holograma...${NC}"
+            adb shell "am force-stop ${FF_PACKAGE}" >/dev/null 2>&1
+            rm -rf "$TMP_DIR" && mkdir -p "$TMP_DIR/download"
+            curl -sL "$REMOTE_ZIP" -o "${TMP_DIR}/master.zip" >/dev/null 2>&1
+            if [ ! -s "${TMP_DIR}/master.zip" ]; then echo -e "${RED}[!] Falha ao baixar.${NC}"; rm -rf "$TMP_DIR"; sleep 3; continue; fi
+            unzip -q -o "${TMP_DIR}/master.zip" -d "${TMP_DIR}/content" >/dev/null 2>&1
+            SRC_MOD=$(find "${TMP_DIR}/content" -type d -name "com.dts.freefireth" -path "*HOLOGRAMA $NOME_COR*" | head -n 1)
+            if [ -z "$SRC_MOD" ]; then echo -e "${RED}[!] Pasta não encontrada.${NC}"; sleep 3; continue; fi
+            adb shell "rm -f ${FF_ASSETS_DIR}/gameassetbundles/shaders.*" >/dev/null 2>&1
+            adb push "$SRC_MOD/." "${FF_DATA_ROOT}/" > /dev/null 2>&1
+            adb shell "find '${FF_ASSETS_DIR}/gameassetbundles' -exec touch -t ${DATA_FALSA} {} \; 2>/dev/null" >/dev/null 2>&1
+            adb shell "touch -t ${DATA_FALSA} '${FF_ASSETS_DIR}/fileinfo' 2>/dev/null" >/dev/null 2>&1
             ESTADO[1]=1
-            echo -e "\n${GREEN}[+] Holograma $NOME_COR Injetado! Abra o Free Fire.${NC}"
+            echo -e "\n${GREEN}[+] Holograma $NOME_COR ativado!${NC}"
+            echo -e "${YELLOW}[!] Abra o Free Fire.${NC}"
             rm -rf "$TMP_DIR"
             ;;
 
         2)
-            echo -e "\n${CYAN}[*] Escolha a cor do Holograma a remover:${NC}"
-            echo -e "  [1] HOLOGRAMA ROSA"
-            echo -e "  [2] HOLOGRAMA BRANCO"
-            echo -e "  [3] HOLOGRAMA VERDE"
-            echo -n "  » Opção: "
-            read -r COR_OPT < /dev/tty
-
-            if [ "$COR_OPT" == "1" ]; then NOME_COR="ROSA"
-            elif [ "$COR_OPT" == "2" ]; then NOME_COR="BRANCO"
-            elif [ "$COR_OPT" == "3" ]; then NOME_COR="VERDE"
-            else echo -e "${RED}[!] Opção inválida.${NC}"; sleep 2; continue; fi
-
-            echo -e "\n${YELLOW}[*] Encerrando Free Fire...${NC}"
-            adb shell "pid=\$(pidof $FF_PACKAGE 2>/dev/null); \
-            [ -n \"\$pid\" ] && kill -9 \$pid 2>/dev/null; true"
-            sleep 1
-
-            echo -e "${YELLOW}[*] Baixando pacote de restauração...${NC}"
-            rm -rf "$TMP_DIR"
-            mkdir -p "$TMP_DIR/download"
-            curl -sL "$REMOTE_ZIP" -o "${TMP_DIR}/master.zip"
-
-            if [ ! -s "${TMP_DIR}/master.zip" ]; then
-                echo -e "${RED}[!] Falha ao baixar.${NC}"; sleep 3; continue
+            echo -e "\n${CYAN}[*] Removendo bypass...${NC}"
+            adb shell "am force-stop ${FF_PACKAGE}" >/dev/null 2>&1
+            rm -rf "$TMP_DIR" && mkdir -p "$TMP_DIR/download"
+            curl -sL "$REMOTE_ZIP" -o "${TMP_DIR}/master.zip" >/dev/null 2>&1
+            if [ ! -s "${TMP_DIR}/master.zip" ]; then echo -e "${RED}[!] Falha ao baixar.${NC}"; rm -rf "$TMP_DIR"; sleep 3; continue; fi
+            unzip -q -o "${TMP_DIR}/master.zip" -d "${TMP_DIR}/content" >/dev/null 2>&1
+            SRC_RESTORE=$(find "${TMP_DIR}/content" -type d -name "com.dts.freefireth" -path "*REMOVER*" | head -n 1)
+            if [ -n "$SRC_RESTORE" ]; then
+                adb shell "rm -f ${FF_ASSETS_DIR}/gameassetbundles/shaders.*" >/dev/null 2>&1
+                adb push "$SRC_RESTORE/." "${FF_DATA_ROOT}/" > /dev/null 2>&1
+                adb shell "find '${FF_ASSETS_DIR}/gameassetbundles' -exec touch -t ${DATA_FALSA} {} \; 2>/dev/null" >/dev/null 2>&1
+                adb shell "touch -t ${DATA_FALSA} '${FF_ASSETS_DIR}/fileinfo' 2>/dev/null" >/dev/null 2>&1
+                ESTADO[1]=0
+                echo -e "${GREEN}[+] Bypass removido!${NC}"
+                echo -e "${YELLOW}[!] Abra o Free Fire.${NC}"
+            else
+                echo -e "${RED}[!] Falha na remoção.${NC}"
             fi
-
-            unzip -q -o "${TMP_DIR}/master.zip" -d "${TMP_DIR}/content"
-
-            SRC_RESTORE=$(find "${TMP_DIR}/content" -type d \
-                -name "com.dts.freefireth" \
-                -path "*REMOVER*" | head -n 1)
-
-            if [ -z "$SRC_RESTORE" ]; then
-                echo -e "${RED}[!] Pasta REMOVER não encontrada.${NC}"; sleep 3; continue
-            fi
-
-            echo -e "${CYAN}  [+] Removendo shaders modificados...${NC}"
-            adb shell "rm -f '${FF_ASSETS_DIR}/gameassetbundles/shaders.*'"
-
-            echo -e "${CYAN}  [+] Restaurando originais...${NC}"
-            adb push "$SRC_RESTORE/." "${FF_DATA_ROOT}/" > /dev/null
-
-            echo -e "${CYAN}  [+] Forjando timestamps...${NC}"
-            adb shell "find '${FF_ASSETS_DIR}/gameassetbundles' \
-                -exec touch -t ${DATA_FALSA} {} \; 2>/dev/null"
-            adb shell "touch -t ${DATA_FALSA} \
-                '${FF_ASSETS_DIR}/fileinfo' 2>/dev/null"
-
-            ESTADO[1]=0
-            echo -e "\n${GREEN}[+] Holograma $NOME_COR Removido!${NC}"
             rm -rf "$TMP_DIR"
             ;;
 
         4)
-            echo -e "\n${YELLOW}[*] Encerrando Free Fire...${NC}"
-            adb shell "pid=\$(pidof $FF_PACKAGE 2>/dev/null); \
-            [ -n \"\$pid\" ] && kill -9 \$pid 2>/dev/null; true"
-            sleep 1
-
-            echo -e "${YELLOW}[*] Baixando pacote Holograma + Antena...${NC}"
-            rm -rf "$TMP_DIR"
-            mkdir -p "$TMP_DIR/download"
-            curl -sL "$REMOTE_ZIP" -o "${TMP_DIR}/master.zip"
-
-            if [ ! -s "${TMP_DIR}/master.zip" ]; then
-                echo -e "${RED}[!] Falha ao baixar.${NC}"; sleep 3; continue
-            fi
-
-            unzip -q -o "${TMP_DIR}/master.zip" -d "${TMP_DIR}/content"
-
-            SRC_MOD=$(find "${TMP_DIR}/content" -type d \
-                -name "com.dts.freefireth" \
-                -path "*ANTENA HOLOGRAMA*" | head -n 1)
-
-            if [ -z "$SRC_MOD" ]; then
-                echo -e "${RED}[!] Pasta ANTENA HOLOGRAMA não encontrada.${NC}"; sleep 3; continue
-            fi
-
-            echo -e "${CYAN}  [+] Removendo shaders antigos...${NC}"
-            adb shell "rm -f '${FF_ASSETS_DIR}/gameassetbundles/shaders.*'"
-
-            echo -e "${CYAN}  [+] Injetando Holograma + Antena...${NC}"
-            adb push "$SRC_MOD/." "${FF_DATA_ROOT}/" > /dev/null
-
-            echo -e "${CYAN}  [+] Forjando timestamps...${NC}"
-            adb shell "find '${FF_ASSETS_DIR}/gameassetbundles' \
-                -exec touch -t ${DATA_FALSA} {} \; 2>/dev/null"
-            adb shell "touch -t ${DATA_FALSA} \
-                '${FF_ASSETS_DIR}/fileinfo' 2>/dev/null"
-
-            echo -e "\n${GREEN}[+] Holograma e Antena Injetados! Abra o Free Fire.${NC}"
+            echo -e "\n${CYAN}[*] Injetando Holograma e Antena (Colorido)...${NC}"
+            adb shell "am force-stop ${FF_PACKAGE}" >/dev/null 2>&1
+            rm -rf "$TMP_DIR" && mkdir -p "$TMP_DIR/download"
+            curl -sL "$REMOTE_ZIP" -o "${TMP_DIR}/master.zip" >/dev/null 2>&1
+            if [ ! -s "${TMP_DIR}/master.zip" ]; then echo -e "${RED}[!] Falha ao baixar.${NC}"; rm -rf "$TMP_DIR"; sleep 3; continue; fi
+            unzip -q -o "${TMP_DIR}/master.zip" -d "${TMP_DIR}/content" >/dev/null 2>&1
+            SRC_MOD=$(find "${TMP_DIR}/content" -type d -name "com.dts.freefireth" -path "*ANTENA HOLOGRAMA*" | head -n 1)
+            if [ -z "$SRC_MOD" ]; then echo -e "${RED}[!] Pasta ANTENA HOLOGRAMA não encontrada.${NC}"; sleep 3; continue; fi
+            adb shell "rm -f ${FF_ASSETS_DIR}/gameassetbundles/shaders.*" >/dev/null 2>&1
+            adb push "$SRC_MOD/." "${FF_DATA_ROOT}/" > /dev/null 2>&1
+            adb shell "find '${FF_ASSETS_DIR}/gameassetbundles' -exec touch -t ${DATA_FALSA} {} \; 2>/dev/null" >/dev/null 2>&1
+            adb shell "touch -t ${DATA_FALSA} '${FF_ASSETS_DIR}/fileinfo' 2>/dev/null" >/dev/null 2>&1
+            echo -e "\n${GREEN}[+] Holograma e Antena ativado!${NC}"
+            echo -e "${YELLOW}[!] Abra o Free Fire.${NC}"
             rm -rf "$TMP_DIR"
             ;;
 
