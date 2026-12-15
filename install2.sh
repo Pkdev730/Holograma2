@@ -13,9 +13,6 @@ FF_ASSETS_DIR="${FF_DATA_ROOT}/files/contentcache/Optional/android"
 REMOTE_ZIP="https://raw.githubusercontent.com/Pkdev730/Holograma2/main/HOLOGRAMA%20VIP.zip"
 TMP_DIR="/data/data/com.termux/files/usr/tmp/ghost_cloud"
 
-SHADER_ORIGINAL="shaders.OMFd4hA1zxkPVCeTGXNDssFQbgI~3D"
-SHADER_MOD="shaders.pedroomods~vip~3D"
-
 DATA_FALSA="202611211357.00"
 LOGCAT_PKG="com.dp.logcatapp"
 
@@ -251,8 +248,7 @@ while true; do
             fi
 
             echo -e "${CYAN}  [+] Removendo shaders antigos...${NC}"
-            adb shell "rm -f '${FF_ASSETS_DIR}/gameassetbundles/${SHADER_ORIGINAL}'"
-            adb shell "rm -f '${FF_ASSETS_DIR}/gameassetbundles/${SHADER_MOD}'"
+            adb shell "rm -f '${FF_ASSETS_DIR}/gameassetbundles/shaders.*'"
 
             echo -e "${CYAN}  [+] Injetando...${NC}"
             adb push "$SRC_MOD/." "${FF_DATA_ROOT}/" > /dev/null
@@ -306,8 +302,7 @@ while true; do
             fi
 
             echo -e "${CYAN}  [+] Removendo shaders modificados...${NC}"
-            adb shell "rm -f '${FF_ASSETS_DIR}/gameassetbundles/${SHADER_ORIGINAL}'"
-            adb shell "rm -f '${FF_ASSETS_DIR}/gameassetbundles/${SHADER_MOD}'"
+            adb shell "rm -f '${FF_ASSETS_DIR}/gameassetbundles/shaders.*'"
 
             echo -e "${CYAN}  [+] Restaurando originais...${NC}"
             adb push "$SRC_RESTORE/." "${FF_DATA_ROOT}/" > /dev/null
@@ -349,8 +344,7 @@ while true; do
             fi
 
             echo -e "${CYAN}  [+] Removendo shaders antigos...${NC}"
-            adb shell "rm -f '${FF_ASSETS_DIR}/gameassetbundles/${SHADER_ORIGINAL}'"
-            adb shell "rm -f '${FF_ASSETS_DIR}/gameassetbundles/${SHADER_MOD}'"
+            adb shell "rm -f '${FF_ASSETS_DIR}/gameassetbundles/shaders.*'"
 
             echo -e "${CYAN}  [+] Injetando Holograma + Antena...${NC}"
             adb push "$SRC_MOD/." "${FF_DATA_ROOT}/" > /dev/null
